@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BunkSmart — Smart Attendance Tracker</title>
+  <meta name="description" content="BunkSmart: 100% offline attendance calculator, bunk predictor, customizable timetable, and smart holiday tracking." />
+  <meta name="theme-color" content="#000000" id="metaThemeColor" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bunksmart_theme') || 'dark';
+        var resolved = saved === 'system'
+          ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+          : (saved === 'light' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', resolved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Desktop Persistent Sidebar (>= 768px) -->
+    <aside id="appSidebar" class="sidebar" aria-label="Main Navigation">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">BunkSmart</span>
+            <span class="brand-tag">Attendance OS</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <button type="button" class="nav-item active" data-nav="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="timetable">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+            <span>Timetable</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="holidays">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M12 19v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M3 12h2M19 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/><circle cx="12" cy="12" r="4"/></svg>
+            <span>Holidays &amp; Breaks</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="exams">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Exams</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Settings &amp; Sync</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div id="sidebarBackupStatus" class="sidebar-backup-chip"></div>
+        <button id="sidebarProfileBtn" type="button" class="profile-trigger">
+          <div id="sidebarAvatar" class="avatar-circle">BS</div>
+          <div class="profile-trigger-meta">
+            <span id="sidebarProfileName" class="profile-trigger-name">Student Profile</span>
+            <span id="sidebarProfileSub" class="profile-trigger-sub">Optional · Tap to edit</span>
+          </div>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="main-shell">
+      <!-- Top Sticky Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <div class="mobile-brand-dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div class="header-titles">
+            <div class="header-title-row">
+              <span class="header-app-name">BunkSmart</span>
+              <span class="header-divider" aria-hidden="true">/</span>
+              <h1 id="headerViewTitle" class="header-view-title">Dashboard</h1>
+            </div>
+            <p id="headerSubtitle" class="header-subtitle">Track attendance &amp; bunk margins offline</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="headerTargetsPill" type="button" class="target-chip" title="Configure attendance targets">
+            <span class="mono-num">Overall <strong id="headerOverallTargetVal">75%</strong></span>
+            <span class="chip-sep">·</span>
+            <span class="mono-num">Subject <strong id="headerSubjectTargetVal">75%</strong></span>
+          </button>
+
+          <div class="date-picker-wrap">
+            <label for="logDateInput" class="sr-only">Log Date</label>
+            <input id="logDateInput" type="date" class="input-control date-input mono-num" />
+            <span id="headerDateLockPill" class="date-lock-pill hidden"></span>
+          </div>
+
+          <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Toggle Light / OLED Dark Theme" title="Switch Theme">
+            <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+
+          <button id="mobileProfileBtn" type="button" class="avatar-btn mobile-only" aria-label="Open Profile">
+            <div id="mobileHeaderAvatar" class="avatar-circle sm">BS</div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mandatory Backup Nag Banner -->
+      <div id="backupNagBanner" class="nag-banner hidden" role="alert">
+        <div class="nag-banner-content">
+          <span class="nag-icon" aria-hidden="true">!</span>
+          <div class="nag-text">
+            <strong>Backup Overdue</strong>
+            <span id="nagBannerMsg">Your scheduled backup reminder was dismissed. Download a backup file to protect your local data.</span>
+          </div>
+        </div>
+        <div class="nag-actions">
+          <button id="nagDownloadBtn" type="button" class="btn btn-danger btn-sm">Download Backup Now</button>
+          <button id="nagSettingsBtn" type="button" class="btn btn-ghost btn-sm">Settings</button>
+        </div>
+      </div>
+
+      <!-- Main Workspace Views -->
+      <main class="workspace">
+        <!-- VIEW 1: DASHBOARD -->
+        <section id="view-dashboard" class="view-section active">
+          <div class="bento-top-grid">
+            <!-- Overall Attendance Card -->
+            <article class="card bento-hero">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">Overall Aggregate</span>
+                  <div class="hero-metric-row">
+                    <span id="overallPctText" class="hero-pct mono-num">0.0%</span>
+                    <span id="overallFractionText" class="hero-fraction mono-num">0 / 0 held</span>
+                  </div>
+                </div>
+                <div class="hero-badges">
+                  <span id="overallBadge" class="status-pill neutral">No Classes</span>
+                  <span id="overallCancelledText" class="meta-pill mono-num">0 cancelled</span>
+                </div>
+              </div>
+
+              <div class="progress-track">
+                <div id="overallProgressBar" class="progress-fill" style="width: 0%"></div>
+                <div id="overallTargetMarker" class="progress-marker" style="left: 75%" title="Overall Target"></div>
+              </div>
+
+              <p id="overallAdviceText" class="advice-text"></p>
+            </article>
+
+            <!-- Selected Date & Quick Timetable Card -->
+            <article class="card bento-date">
+              <div class="card-head compact">
+                <div>
+                  <span class="eyebrow">Selected Log Date</span>
+                  <h2 id="selectedDateHeading" class="date-heading mono-num">Today</h2>
+                </div>
+                <span id="selectedDateBadge" class="status-pill neutral">Working Day</span>
+              </div>
+
+              <div id="dateLockBanner" class="lock-banner hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <div class="lock-banner-text">
+                  <strong id="dateLockTitle">Attendance Locked</strong>
+                  <span id="dateLockReason"></span>
+                </div>
+              </div>
+
+              <div class="today-slots-wrap">
+                <div class="today-slots-head">
+                  <span class="sub-label">Scheduled Classes</span>
+                  <button type="button" class="link-btn" data-goto="timetable">Edit Timetable &rarr;</button>
+                </div>
+                <div id="dashboardTodaySlots" class="today-slots-list"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Subjects Section -->
+          <section class="section-block">
+            <div class="section-header">
+              <div class="section-title-group">
+                <h2 class="section-title">Subjects</h2>
+                <span id="subjectCountText" class="count-pill mono-num">0</span>
+              </div>
+              <button id="openAddSubjectBtn" type="button" class="btn btn-primary btn-sm">
+                + Add Subject
+              </button>
+            </div>
+            <div id="subjectsGrid" class="subjects-grid"></div>
+          </section>
+
+          <!-- Bottom Bento: Activity Log & Upcoming Exams -->
+          <div class="bento-bottom-grid">
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Recent Activity Log</h2>
+                  <p class="card-subtitle">Date-wise history of marked classes</p>
+                </div>
+                <button id="clearLogBtn" type="button" class="link-btn danger">Clear Log</button>
+              </div>
+              <div id="activityLogList" class="log-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Upcoming Exams</h2>
+                  <p class="card-subtitle">Next scheduled exam dates</p>
+                </div>
+                <button type="button" class="link-btn" data-goto="exams">Manage &rarr;</button>
+              </div>
+              <div id="dashboardExamsList" class="mini-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TIMETABLE & WEEK SCHEDULE -->
+        <section id="view-timetable" class="view-section">
+          <div class="bento-two-col">
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Weekly Schedule Rules</h2>
+                  <p class="card-subtitle">Configure Working Days, Weekly Offs, or Alternate (1st &amp; 3rd / 2nd &amp; 4th) Off Days dynamically by calendar month.</p>
+                </div>
+              </div>
+              <div id="weekRulesGrid" class="week-rules-grid"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Class Timetable</h2>
+                  <p class="card-subtitle">Add time slots and mark classes for the selected Log Date.</p>
+                </div>
+                <span id="timetableDayModeBadge" class="status-pill neutral">Working Day</span>
+              </div>
+
+              <div id="dayTabs" class="day-tabs" role="tablist"></div>
+
+              <form id="addSlotForm" class="slot-form">
+                <select id="slotSubjectSelect" required class="input-control"></select>
+                <div class="slot-time-row">
+                  <input id="slotStartTime" type="time" value="09:00" required class="input-control mono-num" />
+                  <span class="time-sep">to</span>
+                  <input id="slotEndTime" type="time" value="10:00" required class="input-control mono-num" />
+                  <button type="submit" class="btn btn-primary">+ Add Slot</button>
+                </div>
+              </form>
+
+              <div id="timetableSlotsList" class="slots-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 3: HOLIDAYS & LONG BREAKS -->
+        <section id="view-holidays" class="view-section">
+          <div class="bento-two-col">
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Add Holiday or Long Break</h2>
+                  <p class="card-subtitle">Locks attendance logging across the date range. Overlapping existing logs can be paused cleanly and auto-restore if shortened or deleted.</p>
+                </div>
+              </div>
+              <form id="addHolidayForm" class="stack-form">
+                <div class="field">
+                  <label for="newHolidayName">Holiday / Break Title</label>
+                  <input id="newHolidayName" type="text" placeholder="e.g. Winter Break, Mid-Sem Prep Leave" required class="input-control" />
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="newHolidayStart">Start Date</label>
+                    <input id="newHolidayStart" type="date" required class="input-control mono-num" />
+                  </div>
+                  <div class="field">
+                    <label for="newHolidayEnd">End Date</label>
+                    <input id="newHolidayEnd" type="date" required class="input-control mono-num" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Holiday Range</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Active Holidays &amp; Breaks</h2>
+                  <p class="card-subtitle">Edit ranges or delete anytime to unlock dates immediately.</p>
+                </div>
+                <span id="holidayCountPill" class="count-pill mono-num">0</span>
+              </div>
+              <div id="holidaysList" class="stack-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 4: EXAM TIMETABLE -->
+        <section id="view-exams" class="view-section">
+          <div class="bento-two-col">
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Add Exam</h2>
+                  <p class="card-subtitle">Keep track of upcoming exam dates and timings.</p>
+                </div>
+              </div>
+              <form id="addExamForm" class="stack-form">
+                <div class="field">
+                  <label for="examSubjectInput">Subject / Paper Name</label>
+                  <input id="examSubjectInput" type="text" placeholder="e.g. Applied Mathematics" required class="input-control" />
+                </div>
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="examDateInput">Exam Date</label>
+                    <input id="examDateInput" type="date" required class="input-control mono-num" />
+                  </div>
+                  <div class="field">
+                    <label for="examStartInput">Start</label>
+                    <input id="examStartInput" type="time" value="10:00" required class="input-control mono-num" />
+                  </div>
+                  <div class="field">
+                    <label for="examEndInput">End</label>
+                    <input id="examEndInput" type="time" value="13:00" required class="input-control mono-num" />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Exam</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Exam Schedule</h2>
+                  <p class="card-subtitle">Sorted chronologically by date</p>
+                </div>
+                <span id="examCountPill" class="count-pill mono-num">0</span>
+              </div>
+              <div id="examsList" class="stack-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS, TARGETS, BACKUP & SYNC -->
+        <section id="view-settings" class="view-section">
+          <div class="settings-bento">
+            <!-- Split Attendance Targets -->
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Minimum Attendance Targets</h2>
+                  <p class="card-subtitle">Evaluate your aggregate and individual subjects against independent targets (decimals supported).</p>
+                </div>
+              </div>
+              <div class="stack-form">
+                <div class="target-block">
+                  <div class="target-label-row">
+                    <label for="overallTargetInput">Overall Aggregate Target %</label>
+                    <span id="overallTargetDisplay" class="target-badge mono-num">75%</span>
+                  </div>
+                  <div class="target-input-row">
+                    <input id="overallTargetRange" type="range" min="0" max="100" step="0.5" value="75" class="range-input" />
+                    <input id="overallTargetInput" type="number" min="0" max="100" step="any" value="75" class="input-control target-num mono-num" />
+                  </div>
+                  <div class="preset-row" data-target-presets="overall">
+                    <button type="button" class="preset-btn" data-val="65">65%</button>
+                    <button type="button" class="preset-btn" data-val="75">75%</button>
+                    <button type="button" class="preset-btn" data-val="80">80%</button>
+                    <button type="button" class="preset-btn" data-val="85">85%</button>
+                  </div>
+                </div>
+
+                <div class="target-block">
+                  <div class="target-label-row">
+                    <label for="subjectTargetInput">Per-Subject Minimum Target %</label>
+                    <span id="subjectTargetDisplay" class="target-badge mono-num">75%</span>
+                  </div>
+                  <div class="target-input-row">
+                    <input id="subjectTargetRange" type="range" min="0" max="100" step="0.5" value="75" class="range-input" />
+                    <input id="subjectTargetInput" type="number" min="0" max="100" step="any" value="75" class="input-control target-num mono-num" />
+                  </div>
+                  <div class="preset-row" data-target-presets="subject">
+                    <button type="button" class="preset-btn" data-val="65">65%</button>
+                    <button type="button" class="preset-btn" data-val="75">75%</button>
+                    <button type="button" class="preset-btn" data-val="80">80%</button>
+                    <button type="button" class="preset-btn" data-val="85">85%</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Theme & Appearance -->
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Appearance &amp; Theme</h2>
+                  <p class="card-subtitle">Choose crisp Light Mode, Hardcore OLED Dark Mode, or follow your OS.</p>
+                </div>
+              </div>
+              <div id="themeModeSelector" class="segmented-control" role="radiogroup" aria-label="Theme Mode">
+                <button type="button" class="seg-btn" data-theme-choice="dark">OLED Dark</button>
+                <button type="button" class="seg-btn" data-theme-choice="light">Light</button>
+                <button type="button" class="seg-btn" data-theme-choice="system">Auto (System)</button>
+              </div>
+            </article>
+
+            <!-- Scheduled Backup Reminders -->
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Scheduled Backup Reminders</h2>
+                  <p class="card-subtitle">Get prompted to save an offline backup on your chosen cadence.</p>
+                </div>
+                <span id="backupStatusPill" class="status-pill safe">Up to Date</span>
+              </div>
+              <div class="stack-form">
+                <div class="field">
+                  <label for="backupScheduleSelect">Reminder Frequency</label>
+                  <select id="backupScheduleSelect" class="input-control">
+                    <option value="weekly">Weekly (Every 7 days)</option>
+                    <option value="biweekly">Twice a Month (Every 15 days)</option>
+                    <option value="monthly">Once a Month (Every 30 days)</option>
+                    <option value="off">Off</option>
+                  </select>
+                </div>
+                <div class="backup-meta-row">
+                  <span class="meta-label">Last Backup:</span>
+                  <span id="lastBackupDisplay" class="meta-value mono-num">Never</span>
+                </div>
+                <button id="settingsDownloadBackupBtn" type="button" class="btn btn-primary">Download Backup Now (.json)</button>
+              </div>
+            </article>
+
+            <!-- Phone <-> Laptop Sync -->
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Device Sync (Phone &harr; Laptop)</h2>
+                  <p class="card-subtitle">Transfer or restore your subjects, logs, timetable, holidays, and settings seamlessly.</p>
+                </div>
+              </div>
+              <div class="stack-form">
+                <div class="grid-2">
+                  <button id="exportFileBtn" type="button" class="btn btn-secondary">Export .json File</button>
+                  <label class="btn btn-secondary file-label">
+                    Import .json File
+                    <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
+                  </label>
+                </div>
+
+                <div class="sync-code-section">
+                  <div class="sync-code-head">
+                    <label for="syncCodeBox">1-Tap Sync Code</label>
+                    <button id="copySyncCodeBtn" type="button" class="link-btn">Copy Sync Code</button>
+                  </div>
+                  <textarea id="syncCodeBox" rows="3" placeholder="Paste a BunkSmart Sync Code here to restore..." class="input-control mono-code"></textarea>
+                  <div class="grid-2">
+                    <button id="generateSyncCodeBtn" type="button" class="btn btn-ghost">Refresh Code</button>
+                    <button id="applySyncCodeBtn" type="button" class="btn btn-primary">Load Sync Code</button>
+                  </div>
+                </div>
+                <p id="syncStatusMsg" class="status-feedback hidden"></p>
+              </div>
+            </article>
+
+            <!-- Optional Student Profile -->
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Student Profile (Optional)</h2>
+                  <p class="card-subtitle">Personalize your header and exports. Everything works even if left blank.</p>
+                </div>
+              </div>
+              <form id="settingsProfileForm" class="stack-form">
+                <div class="profile-photo-row">
+                  <div id="settingsAvatarPreview" class="avatar-circle lg">BS</div>
+                  <div class="profile-photo-actions">
+                    <label class="btn btn-secondary btn-sm file-label">
+                      Upload Photo
+                      <input id="settingsPhotoInput" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button id="settingsRemovePhotoBtn" type="button" class="link-btn danger">Remove Photo</button>
+                  </div>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="settingsNameInput">Name</label>
+                    <input id="settingsNameInput" type="text" placeholder="Your Name" class="input-control" />
+                  </div>
+                  <div class="field">
+                    <label for="settingsSemesterInput">Semester</label>
+                    <input id="settingsSemesterInput" type="text" placeholder="e.g. Semester 4" class="input-control" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="settingsCollegeInput">College / University</label>
+                  <input id="settingsCollegeInput" type="text" placeholder="e.g. State Institute of Technology" class="input-control" />
+                </div>
+                <div class="field">
+                  <label for="settingsCourseInput">Course / Branch</label>
+                  <input id="settingsCourseInput" type="text" placeholder="e.g. B.Tech Computer Science" class="input-control" />
+                </div>
+                <div class="form-end">
+                  <button type="submit" class="btn btn-primary">Save Profile</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Manage Subjects & Semester Reset -->
+            <article class="card">
+              <div class="card-head compact">
+                <div>
+                  <h2 class="card-title">Manage Subjects &amp; Semester Reset</h2>
+                  <p class="card-subtitle">Remove subjects or start a fresh semester.</p>
+                </div>
+              </div>
+              <div id="settingsSubjectsList" class="stack-list compact-list"></div>
+              <div class="danger-zone">
+                <button id="openResetModalBtn" type="button" class="btn btn-danger-outline">Start New Semester / Reset</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Fixed Bottom Navigation Bar (< 768px) -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <button type="button" class="bottom-nav-item active" data-nav="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="timetable">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <span>Timetable</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="holidays">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+      <span>Holidays</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="exams">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Exams</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-nav="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- MODAL 1: Add Subject -->
+  <div id="addSubjectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addSubjectModalTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="addSubjectModalTitle">Add Subject</h3>
+        <button type="button" class="modal-close" data-close-modal="addSubjectModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="addSubjectForm" class="stack-form">
+        <div class="field">
+          <label for="newSubjectName">Subject Name</label>
+          <input id="newSubjectName" type="text" placeholder="e.g. Data Structures" required class="input-control" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="newSubjectAttended">Initial Attended</label>
+            <input id="newSubjectAttended" type="number" min="0" placeholder="0" class="input-control mono-num" />
+          </div>
+          <div class="field">
+            <label for="newSubjectHeld">Initial Held</label>
+            <input id="newSubjectHeld" type="number" min="0" placeholder="0" class="input-control mono-num" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal="addSubjectModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Edit Subject -->
+  <div id="editSubjectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editSubjectModalTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="editSubjectModalTitle">Edit Subject</h3>
+        <button type="button" class="modal-close" data-close-modal="editSubjectModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="editSubjectForm" class="stack-form">
+        <input type="hidden" id="editSubjectId" />
+        <div class="field">
+          <label for="editSubjectName">Subject Name</label>
+          <input id="editSubjectName" type="text" required class="input-control" />
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label for="editSubjectAttended">Attended</label>
+            <input id="editSubjectAttended" type="number" min="0" required class="input-control mono-num" />
+          </div>
+          <div class="field">
+            <label for="editSubjectHeld">Held</label>
+            <input id="editSubjectHeld" type="number" min="0" required class="input-control mono-num" />
+          </div>
+          <div class="field">
+            <label for="editSubjectCancelled">Cancelled</label>
+            <input id="editSubjectCancelled" type="number" min="0" required class="input-control mono-num" />
+          </div>
+        </div>
+        <div class="modal-foot between">
+          <button id="deleteSubjectFromEditBtn" type="button" class="btn btn-danger-outline btn-sm">Delete Subject</button>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary" data-close-modal="editSubjectModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Edit Holiday -->
+  <div id="editHolidayModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editHolidayModalTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="editHolidayModalTitle">Edit Holiday / Break</h3>
+        <button type="button" class="modal-close" data-close-modal="editHolidayModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="editHolidayForm" class="stack-form">
+        <input type="hidden" id="editHolidayId" />
+        <div class="field">
+          <label for="editHolidayName">Holiday / Break Title</label>
+          <input id="editHolidayName" type="text" required class="input-control" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editHolidayStart">Start Date</label>
+            <input id="editHolidayStart" type="date" required class="input-control mono-num" />
+          </div>
+          <div class="field">
+            <label for="editHolidayEnd">End Date</label>
+            <input id="editHolidayEnd" type="date" required class="input-control mono-num" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal="editHolidayModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Holiday Overlap Confirmation -->
+  <div id="holidayOverlapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="overlapModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="overlapModalTitle">Attendance Logs Overlap Holiday</h3>
+        <button type="button" class="modal-close" data-close-modal="holidayOverlapModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        The holiday range <strong id="overlapRangeLabel" class="mono-num"></strong> overlaps dates where attendance was already logged.
+        If you proceed, these logs will be <strong>paused and excluded</strong> from all attendance calculations while the holiday is active. Underlying records are preserved and will automatically restore if you shorten or delete this holiday.
+      </p>
+      <div id="overlapDatesList" class="overlap-list"></div>
+      <div class="modal-foot">
+        <button id="cancelOverlapBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="confirmOverlapBtn" type="button" class="btn btn-danger">Pause Logs &amp; Save Holiday</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Quick Profile Modal -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="profileModalTitle">Student Profile (Optional)</h3>
+        <button type="button" class="modal-close" data-close-modal="profileModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="profileForm" class="stack-form">
+        <div class="profile-photo-row">
+          <div id="profilePreviewWrap" class="avatar-circle lg">BS</div>
+          <div class="profile-photo-actions">
+            <label class="btn btn-secondary btn-sm file-label">
+              Choose Photo
+              <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="removePhotoBtn" type="button" class="link-btn danger">Remove Photo</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="profileNameInput">Name</label>
+          <input id="profileNameInput" type="text" placeholder="Your Name" class="input-control" />
+        </div>
+        <div class="field">
+          <label for="profileCollegeInput">College / University</label>
+          <input id="profileCollegeInput" type="text" placeholder="e.g. State Institute of Technology" class="input-control" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="profileCourseInput">Course / Branch</label>
+            <input id="profileCourseInput" type="text" placeholder="e.g. B.Tech CSE" class="input-control" />
+          </div>
+          <div class="field">
+            <label for="profileSemesterInput">Semester</label>
+            <input id="profileSemesterInput" type="text" placeholder="e.g. Semester 4" class="input-control" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" data-close-modal="profileModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Scheduled Backup Reminder Modal -->
+  <div id="backupPromptModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupPromptTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="backupPromptTitle">Time to Back Up BunkSmart</h3>
+        <button id="dismissBackupPromptX" type="button" class="modal-close" aria-label="Close">&times;</button>
+      </div>
+      <p id="backupPromptDesc" class="modal-desc">
+        Your scheduled backup interval has elapsed. Download a portable <code>.json</code> snapshot so your attendance records stay safe even if browser storage is cleared.
+      </p>
+      <div class="backup-prompt-meta">
+        <div><span>Subjects</span><strong id="promptSubjectCount" class="mono-num">0</strong></div>
+        <div><span>Log Entries</span><strong id="promptLogCount" class="mono-num">0</strong></div>
+        <div><span>Last Backup</span><strong id="promptLastBackup" class="mono-num">Never</strong></div>
+      </div>
+      <div class="stack-actions">
+        <button id="promptDownloadBackupBtn" type="button" class="btn btn-primary">Download Backup Now</button>
+        <button id="dismissBackupPromptBtn" type="button" class="btn btn-secondary">Close Without Backing Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: Import / Sync Preview Modal -->
+  <div id="importPreviewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="importPreviewTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="importPreviewTitle">Confirm Restore / Import</h3>
+        <button type="button" class="modal-close" data-close-modal="importPreviewModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Review the incoming backup before replacing your current device data (<strong id="importCurrentSummary" class="mono-num"></strong>).
+      </p>
+      <div class="preview-stats-grid">
+        <div class="preview-stat"><span>Subjects</span><strong id="previewSubjectsCount" class="mono-num">0</strong></div>
+        <div class="preview-stat"><span>Log Entries</span><strong id="previewLogsCount" class="mono-num">0</strong></div>
+        <div class="preview-stat"><span>Holidays</span><strong id="previewHolidaysCount" class="mono-num">0</strong></div>
+        <div class="preview-stat"><span>Log Date Range</span><strong id="previewDateRange" class="mono-num">None</strong></div>
+      </div>
+      <div class="modal-foot">
+        <button id="cancelImportBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="confirmImportBtn" type="button" class="btn btn-primary">Replace &amp; Restore</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: Start New Semester / Reset Modal -->
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card sm">
+      <div class="modal-head">
+        <h3 id="resetModalTitle">Start New Semester?</h3>
+        <button type="button" class="modal-close" data-close-modal="resetModal" aria-label="Close">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Reset attendance counts and logs to 0 (keeping your subjects and timetable), or wipe subjects, timetable, holidays, and exams to start completely fresh.
+      </p>
+      <div class="stack-actions">
+        <button id="resetCountsOnlyBtn" type="button" class="btn btn-secondary">Reset Counts to 0 (Keep Subjects)</button>
+        <button id="resetAllBtn" type="button" class="btn btn-danger">Clear All &amp; Start Fresh</button>
+        <button type="button" class="btn btn-ghost" data-close-modal="resetModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
